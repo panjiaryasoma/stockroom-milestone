@@ -1,0 +1,53 @@
+name: Stockroom CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Frontend tests and build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Validate committed demo database
+        run: python3 -c 'import sqlite3; c=sqlite3.connect("file:database/stockroom.db?mode=ro", uri=True); assert c.execute("PRAGMA integrity_check").fetchone()[0]=="ok"; assert c.execute("SELECT COUNT(*) FROM __EFMigrationsHistory").fetchone()[0]==2; assert c.execute("SELECT COUNT(*) FROM Products").fetchone()[0]==3; assert c.execute("SELECT COUNT(*) FROM Users").fetchone()[0]==0'
+      - name: Backend build
+        run: dotnet build backend/Stockroom.Api.csproj --configuration Release
+      - name: Start disposable API, verify migration, test endpoints
+        shell: bash
+        run: |
+          mkdir -p backend/wwwroot
+          cp -r frontend/dist/. backend/wwwroot/
+          export ASPNETCORE_ENVIRONMENT=Development
+          export ASPNETCORE_URLS=http://localhost:5080
+          export Stockroom__AdminPassword="$(openssl rand -base64 24)"
+          export Stockroom__ViewerPassword="$(openssl rand -base64 24)"
+          export ConnectionStrings__Inventory="Data Source=${RUNNER_TEMP}/stockroom-ci.db"
+          dotnet run --no-build --no-launch-profile --configuration Release --project backend/Stockroom.Api.csproj > "$RUNNER_TEMP/api.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/api.log"' EXIT
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://localhost:5080/swagger/v1/swagger.json >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          curl -fsS http://localhost:5080/swagger/v1/swagger.json >/dev/null
+          curl -fsS http://localhost:5080/ | grep -q Stockroom
+          python3 tests/api_smoke.py
+          python3 -c 'import os,sqlite3; c=sqlite3.connect(os.path.join(os.environ["RUNNER_TEMP"],"stockroom-ci.db")); assert c.execute("SELECT COUNT(*) FROM __EFMigrationsHistory").fetchone()[0] == 2; assert c.execute("SELECT COUNT(*) FROM Products").fetchone()[0] == 0; assert c.execute("SELECT COUNT(*) FROM Users").fetchone()[0] == 2'

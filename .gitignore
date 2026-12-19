@@ -1,0 +1,18 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+backend/wwwroot/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+.env
+.env.*
+!.env.example
+.vs/
+.DS_Store
+TestResults/
+
+# Public, sanitized SQLite demo database only; never track the runtime copy.
+!/database/stockroom.db
