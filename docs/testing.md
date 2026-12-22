@@ -27,3 +27,6 @@ Use a fresh local database with both seeded accounts and the Swagger page (http:
 Automated: `npm test` in frontend; `python tests/api_smoke.py` against a disposable running API. CI runs build, migrations, smoke tests and frontend unit tests. This is not a claim of a successful run until Actions reports success.
 
 For a milestone presentation, redact credentials and JWTs; add the actual migration/SQLite table screenshot, actual Swagger screenshots for every CRUD operation and validation/404, your own concept/study-case answers, and the repository link. Do not use invented screenshots or claim a test was run when it was not.
+
+## Angular CRUD frontend (22 December 2026)
+Open `/products` after login, `/products/new` to create, `/products/:id` for detail, and `/products/:id/edit` to update. Verify required inputs, price ≥ 1, integer nonnegative stock, and loading/empty/error/success feedback. Cancel a delete, then confirm it; inspect the browser Network tab for POST 201, GET 200, PUT 204 and DELETE 204. Reload and log in again to prove persisted data. The browser check in `tests/ui_smoke.py` exercises these API-backed flows on a disposable database. It is optional (Python Playwright + Chromium).

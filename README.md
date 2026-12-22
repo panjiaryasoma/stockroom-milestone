@@ -4,7 +4,7 @@ Inventory management workspace for small shops. Manage products, track stock, se
 
 ## Stack
 
-React + TypeScript + Tailwind CSS, Vite, ASP.NET Core (.NET 10), Entity Framework Core, SQLite, JWT bearer authentication and Swagger/OpenAPI. Backend project: `Stockroom.Api`.
+Angular 20 + TypeScript, Angular CLI, ASP.NET Core (.NET 10), Entity Framework Core, SQLite, JWT bearer authentication and Swagger/OpenAPI. Backend project: `Stockroom.Api`.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies API requests to port 5080. Use the configured username (`admin` or `viewer`) and your chosen password.
+Open http://localhost:5173. Angular CLI proxies API requests to port 5080. Use the configured username (`admin` or `viewer`) and your chosen password.
 
 For a single-process local demo, build with `npm run build` and copy `frontend/dist` contents into `backend/wwwroot` before running the backend.
 
@@ -92,7 +92,7 @@ Codes are trimmed and normalized to uppercase; names trimmed; price positive, st
 
 ## Architecture and diagrams
 
-Browser → Vite HTTP proxy → ASP.NET Core middleware (JWT validation and role policy) → Controllers → EF Core → SQLite. Public login verifies the password hash, issues a token, and the protected ProductsController enforces roles. See [architecture and diagrams](docs/diagrams.md), [discovery PRD](docs/discovery-prd.md), and [milestone PRD](docs/milestone-prd.md).
+Browser → Angular HttpClient / dev-server proxy → ASP.NET Core middleware (JWT validation and role policy) → Controllers → EF Core → SQLite. Public login verifies the password hash, issues a token, and the protected ProductsController enforces roles. See [architecture and diagrams](docs/diagrams.md), [discovery PRD](docs/discovery-prd.md), and [milestone PRD](docs/milestone-prd.md).
 
 ## Verification
 
@@ -104,4 +104,8 @@ Browser → Vite HTTP proxy → ASP.NET Core middleware (JWT validation and role
 
 ## Known issues and next milestone
 
-Local course prototype, not a production identity or inventory platform. No registration/password reset, token revocation, external IdP, account administration, audit history, purchasing or stock-movement transactions. A valid JWT remains valid until expiry unless the key is rotated. Demo accounts are seeded from environment variables; do not expose the dev API publicly. For production use an established identity provider, HTTPS, secret management and a durable deployment configuration. React/TypeScript is the existing frontend; lecturer confirmation of Angular vs Node-based requirement remains needed. For UAS prioritize account lifecycle, audit history and stock transactions only if required.
+Local course prototype, not a production identity or inventory platform. No registration/password reset, token revocation, external IdP, account administration, audit history, purchasing or stock-movement transactions. A valid JWT remains valid until expiry unless the key is rotated. Demo accounts are seeded from environment variables; do not expose the dev API publicly. For production use an established identity provider, HTTPS, secret management and a durable deployment configuration. The frontend was migrated to Angular for the individual CRUD assignment; the original UTS repo remains untouched. For UAS prioritize account lifecycle, audit history and stock transactions only if required.
+
+## Individual assignment: Angular CRUD frontend
+
+Angular routes: `/login`, `/products`, `/products/new`, `/products/:id`, `/products/:id/edit`. Angular HttpClient uses a relative `/api` base with a dev-server proxy, avoiding cross-origin requests. All writes go to the existing ASP.NET Core API; no mock or browser-local product storage. Reactive Forms validate input before submission; detail/edit use GET by ID. Admin can write; Viewer can only read. Reloading requires login again because the JWT is stored in memory. See [migration scope](docs/angular-migration.md).

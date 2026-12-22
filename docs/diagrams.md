@@ -7,10 +7,13 @@ Mermaid definitions for the milestone source. The application is a local academi
 ```mermaid
 flowchart LR
     U([User]) --> UI
-    subgraph FE["Presentation · React / TypeScript"]
-        UI["Login and role-aware dashboard"]
-        API["API client · in-memory JWT"]
+    subgraph FE["Presentation · Angular / TypeScript"]
+        UI["Angular Router · login / list / detail / create / edit"]
+        FORM["Reactive Forms · validation"]
+        API["HttpClient · ProductService / AuthService · in-memory JWT"]
+        UI <--> FORM
         UI <--> API
+        FORM --> API
     end
     subgraph BE["Application · ASP.NET Core Web API"]
         MW["Middleware · rate limiter · JWT validation · role authorization"]
@@ -32,7 +35,7 @@ flowchart LR
         MIG --> DB
     end
     SW["Swagger UI · Bearer authorization"] <--> MW
-    API <-->|REST JSON via Vite proxy| MW
+    API <-->|REST JSON via Angular proxy| MW
     AS <--> CTX
     PC <--> CTX
     CFG -.-> MIG
@@ -64,7 +67,7 @@ erDiagram
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant FE as React UI
+    participant FE as Angular UI
     participant MW as ASP.NET middleware
     participant AC as AuthController
     participant AS as AuthService

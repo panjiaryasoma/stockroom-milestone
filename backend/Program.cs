@@ -94,6 +94,8 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapFallbackToFile("/login", "index.html");
+app.MapFallbackToFile("/products/{*path:nonfile}", "index.html");
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();

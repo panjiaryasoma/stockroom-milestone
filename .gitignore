@@ -16,3 +16,6 @@ TestResults/
 
 # Public, sanitized SQLite demo database only; never track the runtime copy.
 !/database/stockroom.db
+
+# Angular CLI cache
+frontend/.angular/
