@@ -1,6 +1,8 @@
-# Stockroom — Full-Stack Milestone
+# Stockroom — CRUD Frontend (IF133)
 
-Inventory management workspace for small shops. Manage products, track stock, search/filter/sort, and export the visible inventory. This team milestone is derived from the original [Stockroom UTS baseline](https://github.com/panjiaryasoma/stockroom/tree/6fa67e0e4e4be509344ac9ad29e420b4280e763a) without modifying that grading repository.
+Inventory management workspace for small shops. Manage products, track stock, search/filter/sort, and export the visible inventory. This implementation builds on the existing Stockroom team milestone with an Angular CRUD frontend for the individual IF133 Pemrograman .NET assignment (Pertemuan 11).
+
+**Assignment:** CRUD Frontend | **Module:** Products | **Student:** Panji Arya Soma (1003240008).
 
 ## Stack
 
@@ -102,10 +104,10 @@ Browser → Angular HttpClient / dev-server proxy → ASP.NET Core middleware (J
 - CI: GitHub Actions runs both builds and API smoke tests; [test plan](docs/testing.md), [local verification results](docs/verification.md).
 - Live demo: login with a wrong password, log in as admin, create/update/read/delete a product, show validation, and log in as viewer to demonstrate read-only access. Use Swagger to prove 401 and 403; redact all passwords and tokens.
 
-## Known issues and next milestone
+## Known issues and next steps
 
-Local course prototype, not a production identity or inventory platform. No registration/password reset, token revocation, external IdP, account administration, audit history, purchasing or stock-movement transactions. A valid JWT remains valid until expiry unless the key is rotated. Demo accounts are seeded from environment variables; do not expose the dev API publicly. For production use an established identity provider, HTTPS, secret management and a durable deployment configuration. The frontend was migrated to Angular for the individual CRUD assignment; the original UTS repo remains untouched. For UAS prioritize account lifecycle, audit history and stock transactions only if required.
+Local course prototype, not a production identity or inventory platform. No registration/password reset, token revocation, external IdP, account administration, audit history, purchasing or stock-movement transactions. A valid JWT remains valid until expiry unless the key is rotated. Demo accounts are seeded from environment variables; do not expose the dev API publicly. For production use an established identity provider, HTTPS, secret management and a durable deployment configuration. For future coursework, prioritize account lifecycle, audit history and stock transactions only if required.
 
-## Individual assignment: Angular CRUD frontend
+## Angular routes and CRUD integration
 
-Angular routes: `/login`, `/products`, `/products/new`, `/products/:id`, `/products/:id/edit`. Angular HttpClient uses a relative `/api` base with a dev-server proxy, avoiding cross-origin requests. All writes go to the existing ASP.NET Core API; no mock or browser-local product storage. Reactive Forms validate input before submission; detail/edit use GET by ID. Admin can write; Viewer can only read. Reloading requires login again because the JWT is stored in memory. See [migration scope](docs/angular-migration.md).
+Angular routes: `/login`, `/products`, `/products/new`, `/products/:id`, `/products/:id/edit`. Angular HttpClient uses a relative `/api` base with a dev-server proxy, avoiding cross-origin requests. All writes go to the existing ASP.NET Core API; no mock or browser-local product storage. Reactive Forms validate input before submission; detail/edit use GET by ID. Admin can write; Viewer can only read. Reloading requires login again because the JWT is stored in memory. See [frontend scope and acceptance criteria](docs/angular-migration.md).
